@@ -241,19 +241,39 @@ class GameEngine extends ChangeNotifier {
       'goblin': [0, 128],
       'boss': [0, 192],
     };
+    // أسماء الملفات المقبولة لكل صورة (تُجرَّب بالترتيب حتى يُعثر على واحد).
+    const names = <String, List<String>>{
+      'ground': ['ground', 'Background', 'background'],
+      'player': ['player', 'Player'],
+      'gun': ['gun', 'Shotgun', 'shotgun'],
+      'slime': ['slime', 'Slime'],
+      'zombie': ['zombie', 'Zombie'],
+      'goblin': ['goblin', 'Goplin', 'Goblin', 'goplin'],
+      'boss': ['boss', 'Goblin Boss', 'Boss', 'goblin boss'],
+    };
     for (final entry in specs.entries) {
-      try {
-        final data = await rootBundle.load('assets/${entry.key}.png');
-        final codec = await ui.instantiateImageCodec(
-          data.buffer.asUint8List(),
-          targetWidth: entry.value[0] > 0 ? entry.value[0] : null,
-          targetHeight: entry.value[1] > 0 ? entry.value[1] : null,
-        );
-        final frame = await codec.getNextFrame();
-        images[entry.key] = frame.image;
-      } catch (e) {
+      final candidates = names[entry.key] ?? <String>[entry.key];
+      bool loaded = false;
+      String lastError = '';
+      for (final fileName in candidates) {
+        try {
+          final data = await rootBundle.load('assets/$fileName.png');
+          final codec = await ui.instantiateImageCodec(
+            data.buffer.asUint8List(),
+            targetWidth: entry.value[0] > 0 ? entry.value[0] : null,
+            targetHeight: entry.value[1] > 0 ? entry.value[1] : null,
+          );
+          final frame = await codec.getNextFrame();
+          images[entry.key] = frame.image;
+          loaded = true;
+          break;
+        } catch (e) {
+          lastError = '$e';
+        }
+      }
+      if (!loaded) {
         // نستخدم الرسم البديل ونحفظ سبب الفشل لعرضه في القائمة.
-        imageErrors.add('${entry.key}: $e');
+        imageErrors.add('${entry.key}: ${candidates.join(' / ')} -> $lastError');
       }
     }
     imagesDone = true;
