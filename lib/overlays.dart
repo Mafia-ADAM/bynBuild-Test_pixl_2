@@ -249,7 +249,7 @@ class MenuOverlay extends StatelessWidget {
                 constraints: const BoxConstraints(maxWidth: 520),
                 child: Text(
                   'تعذّر تحميل بعض الصور (${g.images.length}/7)\n'
-                  g.imageErrors.join('\n'),
+                  '${g.imageErrors.isEmpty ? '' : g.imageErrors.first}',
                   textAlign: TextAlign.center,
                   textDirection: TextDirection.ltr,
                   style: _style(11, color: const Color(0xFFFF8A8A), weight: FontWeight.w600),
